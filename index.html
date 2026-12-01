@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FURIA DEL OLIMPO — Pixel Hack & Slash</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="game-wrapper">
+    <!-- Canvas principal con estética pixel art -->
+    <canvas id="game-canvas" width="960" height="540"></canvas>
+
+    <!-- HUD en juego -->
+    <div id="hud" class="hidden">
+      <div class="hud-top-left">
+        <div class="bar-group">
+          <div class="bar-label">VIDA <span id="hp-text">100/100</span></div>
+          <div class="bar-frame hp-frame">
+            <div id="hp-bar" class="bar-fill hp-fill" style="width: 100%"></div>
+          </div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-label">FURIA ESPARTANA <span id="rage-text">0%</span></div>
+          <div class="bar-frame rage-frame">
+            <div id="rage-bar" class="bar-fill rage-fill" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="status-badges">
+          <span id="element-badge" class="badge badge-none">Sin Elemento</span>
+          <span id="medusa-badge" class="badge badge-locked hidden">Cabeza de Medusa [L]</span>
+        </div>
+      </div>
+
+      <div class="hud-top-center">
+        <div id="level-title" class="level-banner">NIVEL 1: LAS RUINAS</div>
+        <div id="boss-hud" class="hidden">
+          <div id="boss-name" class="boss-name">HIDRA DE TRES CABEZAS</div>
+          <div class="bar-frame boss-frame">
+            <div id="boss-bar" class="bar-fill boss-fill" style="width: 100%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-top-right">
+        <div class="orbs-counter">
+          <span class="orb-icon"></span>
+          <span id="orbs-text">0</span> ORBES ROJOS
+        </div>
+        <div class="weapons-hud">
+          <div id="wep-1" class="weapon-slot active" title="Tecla 1">
+            <span class="wep-key">1</span>
+            <span class="wep-name">Cadenas</span>
+            <span id="wep-1-pct" class="wep-pct">0%</span>
+          </div>
+          <div id="wep-2" class="weapon-slot" title="Tecla 2">
+            <span class="wep-key">2</span>
+            <span class="wep-name">Espada</span>
+            <span id="wep-2-pct" class="wep-pct">0%</span>
+          </div>
+          <div id="wep-3" class="weapon-slot locked" title="Tecla 3 (Cofre)">
+            <span class="wep-key">3</span>
+            <span class="wep-name">Cuchilla</span>
+            <span id="wep-3-pct" class="wep-pct">BLOQ</span>
+          </div>
+        </div>
+        <button id="mute-btn" class="hud-btn" title="Silenciar / Activar Audio">🔊</button>
+      </div>
+
+      <div id="charge-bar-container" class="hidden">
+        <div class="charge-label">CARGA CUCHILLA DEL DESTINO</div>
+        <div class="bar-frame charge-frame">
+          <div id="charge-bar" class="bar-fill charge-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div id="prompt-banner" class="hidden">Pulsa [E] para interactuar</div>
+      <div id="toast-banner" class="hidden"></div>
+
+      <div class="controls-strip">
+        <span><b>A/D</b> Mover</span>
+        <span><b>W/Espacio</b> Saltar</span>
+        <span><b>Shift</b> Esquivar</span>
+        <span><b>J/Z</b> Atacar (Mantener: Cuchilla)</span>
+        <span><b>K/X</b> Habilidad / Bloquear</span>
+        <span><b>F</b> Furia</span>
+        <span><b>L</b> Medusa</span>
+        <span><b>E</b> Interactuar</span>
+        <span><b>1-3/Q</b> Arma</span>
+      </div>
+    </div>
+
+    <!-- Pantalla de Inicio y Personalización del Espartano -->
+    <div id="start-screen" class="overlay-screen">
+      <div class="panel start-panel">
+        <div class="greek-border-top"></div>
+        <h1 class="game-title">FURIA DEL OLIMPO</h1>
+        <p class="subtitle">Crónicas del Semidiós Espartano</p>
+
+        <div class="customizer-layout">
+          <div class="preview-box">
+            <canvas id="preview-canvas" width="160" height="160"></canvas>
+            <div class="preview-caption">GUERRERO ESPARTANO</div>
+          </div>
+
+          <div class="customizer-controls">
+            <div class="custom-group">
+              <label>Color de las Marcas Corporales:</label>
+              <div class="color-swatches" id="tattoo-swatches">
+                <button class="swatch active" data-color="#d32f2f" style="background:#d32f2f" title="Carmesí Espartano"></button>
+                <button class="swatch" data-color="#1976d2" style="background:#1976d2" title="Azul Olímpico"></button>
+                <button class="swatch" data-color="#fbc02d" style="background:#fbc02d" title="Oro Divino"></button>
+                <button class="swatch" data-color="#7b1fa2" style="background:#7b1fa2" title="Púrpura Hades"></button>
+                <button class="swatch" data-color="#00897b" style="background:#00897b" title="Verde Hidra"></button>
+                <button class="swatch" data-color="#212121" style="background:#212121" title="Ceniza Oscura"></button>
+              </div>
+            </div>
+
+            <div class="custom-group">
+              <label>Color de la Capa de Batalla:</label>
+              <div class="color-swatches" id="cape-swatches">
+                <button class="swatch active" data-color="#8b0000" style="background:#8b0000" title="Rojo Sangre"></button>
+                <button class="swatch" data-color="#1a237e" style="background:#1a237e" title="Azul Nocturno"></button>
+                <button class="swatch" data-color="#b8860b" style="background:#b8860b" title="Dorado Real"></button>
+                <button class="swatch" data-color="#4a148c" style="background:#4a148c" title="Violeta Inframundo"></button>
+                <button class="swatch" data-color="#1b5e20" style="background:#1b5e20" title="Verde Guerra"></button>
+                <button class="swatch" data-color="#263238" style="background:#263238" title="Acero Negro"></button>
+              </div>
+            </div>
+
+            <div class="story-blurb">
+              Traicionado por los dioses, el semidiós espartano asciende desde las Ruinas y el Inframundo hasta el Monte Olimpo para reclamar el trono como Dios de la Guerra.
+            </div>
+          </div>
+        </div>
+
+        <button id="start-btn" class="pixel-btn primary-btn">COMENZAR LA VENGANZA</button>
+      </div>
+    </div>
+
+    <!-- Modal de Altar de Poder Robado -->
+    <div id="altar-screen" class="overlay-screen hidden">
+      <div class="panel altar-panel">
+        <h2>ALTAR DE PODER ROBADO</h2>
+        <p class="modal-desc">Elige qué poder divino robar para imbuir todas tus armas en esta partida:</p>
+        <div class="altar-choices">
+          <button class="altar-card ares-card" data-god="ares">
+            <div class="god-icon">🔥</div>
+            <h3>ARES</h3>
+            <div class="god-power">Fuego Explosivo</div>
+            <p>Tus golpes detonan explosiones ígneas que queman a enemigos cercanos.</p>
+          </button>
+          <button class="altar-card zeus-card" data-god="zeus">
+            <div class="god-icon">⚡</div>
+            <h3>ZEUS</h3>
+            <div class="god-power">Rayos en Cadena</div>
+            <p>Cada impacto libera arcos eléctricos que saltan entre varios enemigos.</p>
+          </button>
+          <button class="altar-card poseidon-card" data-god="poseidon">
+            <div class="god-icon">❄️</div>
+            <h3>POSEIDÓN</h3>
+            <div class="god-power">Hielo Congelante</div>
+            <p>Imbuye tus hojas con escarcha abisal que ralentiza y congela enemigos.</p>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal de Tienda entre Niveles -->
+    <div id="shop-screen" class="overlay-screen hidden">
+      <div class="panel shop-panel">
+        <h2>FORJA DE HEFESTO — MEJORA ENTRE NIVELES</h2>
+        <div class="shop-orbs">ORBES ROJOS DISPONIBLES: <span id="shop-orbs-val">0</span></div>
+
+        <div class="shop-grid">
+          <div class="shop-item">
+            <div class="shop-item-info">
+              <h3>❤️ Vida Máxima</h3>
+              <p>Aumenta tu resistencia vital (+25 HP máx y curación completa).</p>
+              <div class="shop-stat">Actual: <span id="shop-hp-val">100</span> HP</div>
+            </div>
+            <button id="buy-hp-btn" class="pixel-btn">MEJORAR (<span id="cost-hp">40</span>)</button>
+          </div>
+
+          <div class="shop-item">
+            <div class="shop-item-info">
+              <h3>⛓️ Cadenas del Caos</h3>
+              <p>Aumenta daño, alcance y llamas de las cadenas (+20% por mejora).</p>
+              <div class="shop-stat">Poder: <span id="shop-w1-val">0%</span> / 100%</div>
+            </div>
+            <button id="buy-w1-btn" class="pixel-btn">MEJORAR (<span id="cost-w1">35</span>)</button>
+          </div>
+
+          <div class="shop-item">
+            <div class="shop-item-info">
+              <h3>⚔️ Espada Espartana</h3>
+              <p>Aumenta daño, alcance de tajo y fuego espartano (+20% por mejora).</p>
+              <div class="shop-stat">Poder: <span id="shop-w2-val">0%</span> / 100%</div>
+            </div>
+            <button id="buy-w2-btn" class="pixel-btn">MEJORAR (<span id="cost-w2">35</span>)</button>
+          </div>
+
+          <div class="shop-item" id="shop-w3-item">
+            <div class="shop-item-info">
+              <h3>🗡️ Cuchilla del Destino</h3>
+              <p>Aumenta poder, alcance y llamas divinas (+20% por mejora).</p>
+              <div class="shop-stat">Poder: <span id="shop-w3-val">0%</span> / 100%</div>
+            </div>
+            <button id="buy-w3-btn" class="pixel-btn">MEJORAR (<span id="cost-w3">50</span>)</button>
+          </div>
+        </div>
+
+        <button id="next-level-btn" class="pixel-btn primary-btn">AVANZAR AL SIGUIENTE NIVEL ➔</button>
+      </div>
+    </div>
+
+    <!-- Pantalla de Pausa -->
+    <div id="pause-screen" class="overlay-screen hidden">
+      <div class="panel small-panel">
+        <h2>JUEGO EN PAUSA</h2>
+        <button id="resume-btn" class="pixel-btn primary-btn">CONTINUAR</button>
+        <button id="restart-pause-btn" class="pixel-btn">REINICIAR PARTIDA</button>
+      </div>
+    </div>
+
+    <!-- Pantalla de Game Over -->
+    <div id="gameover-screen" class="overlay-screen hidden">
+      <div class="panel small-panel">
+        <h2 class="death-title">HAS CAÍDO EN COMBATE</h2>
+        <p id="death-msg">El Olimpo aún espera tu venganza, espartano.</p>
+        <button id="retry-level-btn" class="pixel-btn primary-btn">REINTENTAR NIVEL</button>
+        <button id="restart-full-btn" class="pixel-btn">VOLVER AL INICIO</button>
+      </div>
+    </div>
+
+    <!-- Pantalla de Victoria Épica -->
+    <div id="victory-screen" class="overlay-screen hidden">
+      <div class="panel victory-panel">
+        <div class="crown-icon">👑</div>
+        <h2 class="victory-title">¡DIOS DE LA GUERRA!</h2>
+        <p class="victory-sub">Has ascendido al Monte Olimpo, derrotado a sus guardianes y reclamado el Trono Divino.</p>
+        <canvas id="victory-canvas" width="240" height="160"></canvas>
+        <div id="victory-stats" class="victory-stats"></div>
+        <button id="play-again-btn" class="pixel-btn primary-btn">FORJAR UNA NUEVA LEYENDA</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/entities.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
